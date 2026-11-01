@@ -13,7 +13,8 @@ function StepLabel({ number, title, hint }) {
   );
 }
 
-function Availability({ count }) {
+function Availability({ count, enrolled }) {
+  if (count > 0 && enrolled) return <span className="tag tag-enrolled">Enrolled</span>;
   return count > 0 ? (
     <span className="tag tag-live">{count} questions</span>
   ) : (
@@ -25,7 +26,7 @@ function Availability({ count }) {
  * The way in: subject, then exam board, then level, the same as the AI Tutor. Everything Akbar Academy
  * teaches is shown, including the banks still being loaded, so the tool never
  * looks like a Physics-only tool. The student's own subject, board and level
- * are tagged "Enrolled".
+ * are tagged "Enrolled"; the others can't be picked.
  */
 export default function SubjectLauncher({ course, catalogue, loading, onChange, onOpen }) {
   const { subject, level, board } = course;
@@ -33,6 +34,8 @@ export default function SubjectLauncher({ course, catalogue, loading, onChange, 
   const courseCount =
     subject && level && board ? catalogue.courseCount(subject, level, board) : 0;
   const pickedSubject = SUBJECTS.find((s) => s.id === subject);
+  // A logged-in student can only pick what they're enrolled in.
+  const notEnrolled = (...args) => catalogue.hasStudent && !catalogue.enrolled(...args);
 
   return (
     <section className="launcher">
@@ -55,7 +58,7 @@ export default function SubjectLauncher({ course, catalogue, loading, onChange, 
         <div className="subject-grid">
           {SUBJECTS.map((item) => {
             const count = catalogue.subjectCount(item.id);
-            const locked = !loading && count === 0;
+            const locked = (!loading && count === 0) || notEnrolled(item.id);
             return (
               <button
                 key={item.id}
@@ -75,9 +78,8 @@ export default function SubjectLauncher({ course, catalogue, loading, onChange, 
                 <span className="subject-mascot">
                   <img src={item.icon} alt="" width="600" height="600" />
                 </span>
-                {catalogue.enrolled(item.id) ? <span className="enrolled-badge">Enrolled</span> : null}
                 <span className="subject-name">{item.name}</span>
-                <Availability count={count} />
+                <Availability count={count} enrolled={catalogue.enrolled(item.id)} />
               </button>
             );
           })}
@@ -91,9 +93,10 @@ export default function SubjectLauncher({ course, catalogue, loading, onChange, 
             {/* The boards the catalog API lists, with its own names. */}
             {catalogue.boards.map((item) => {
               // A board is open if any level of this subject has questions for it.
-              const locked = catalogue.levels.every(
+              const inBuild = catalogue.levels.every(
                 (l) => catalogue.courseCount(subject, l, item) === 0,
               );
+              const locked = inBuild || notEnrolled(subject, item);
               return (
                 <button
                   key={item}
@@ -110,8 +113,10 @@ export default function SubjectLauncher({ course, catalogue, loading, onChange, 
                   onClick={() => onChange('board', item)}
                 >
                   {item}
-                  {catalogue.enrolled(subject, item) ? <span className="chip-enrolled">Enrolled</span> : null}
-                  {locked ? <span className="chip-note">In build</span> : null}
+                  {catalogue.enrolled(subject, item) ? (
+                    <span className="chip-enrolled">Enrolled</span>
+                  ) : null}
+                  {inBuild ? <span className="chip-note">In build</span> : null}
                 </button>
               );
             })}
@@ -125,7 +130,8 @@ export default function SubjectLauncher({ course, catalogue, loading, onChange, 
           <div className="chip-row">
             {/* The levels the catalog API lists, with its own names. */}
             {catalogue.levels.map((item) => {
-              const locked = catalogue.courseCount(subject, item, board) === 0;
+              const inBuild = catalogue.courseCount(subject, item, board) === 0;
+              const locked = inBuild || notEnrolled(subject, board, item);
               return (
                 <button
                   key={item}
@@ -145,7 +151,7 @@ export default function SubjectLauncher({ course, catalogue, loading, onChange, 
                   {catalogue.enrolled(subject, board, item) ? (
                     <span className="chip-enrolled">Enrolled</span>
                   ) : null}
-                  {locked ? <span className="chip-note">In build</span> : null}
+                  {inBuild ? <span className="chip-note">In build</span> : null}
                 </button>
               );
             })}

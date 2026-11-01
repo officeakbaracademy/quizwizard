@@ -71,6 +71,8 @@ export function buildCatalogue(catalog) {
   return {
     boards: (catalog?.boards || []).map((board) => board.name),
     levels: (catalog?.levels || []).map((level) => level.name),
+    // Whether a student is logged in (their courses came from the student API).
+    hasStudent: !!student,
     // Whether the student is enrolled in this subject (and board, and level,
     // when given). The catalog's names are read the same way as the
     // student's, so they match however each side writes them. Always false

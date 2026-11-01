@@ -352,9 +352,9 @@
   padding: 21px 11px 17px;
 }
 
-/* In build: still in full colour (we're building it), just not clickable. */
+/* In build, or not enrolled: still in full colour, just not clickable. */
 .subject-card.is-locked {
-  cursor: default;
+  cursor: not-allowed;
 }
 
 /* Mascot on a soft circle tinted with the subject's colour. */
@@ -438,9 +438,9 @@
   font-weight: 600;
 }
 
-/* In build: full colour, just not clickable. */
+/* In build, or not enrolled: full colour, just not clickable. */
 .chip.is-locked {
-  cursor: default;
+  cursor: not-allowed;
 }
 
 .chip-note {
@@ -454,20 +454,12 @@
   text-transform: uppercase;
 }
 
-/* Enrolled: the student's own subject, board or level. Everything else is
-   still shown and can be picked. */
-.enrolled-badge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  padding: 3px 8px;
-  border-radius: var(--r-pill);
+/* Enrolled: the student's own subject, board or level. The others are
+   still shown, but can't be picked. On the subject card it takes the
+   count's place. */
+.tag-enrolled {
   background: var(--electric);
   color: #000;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .chip-enrolled {
