@@ -24,7 +24,8 @@ function Availability({ count }) {
 /**
  * The way in: subject, then exam board, then level, the same as the AI Tutor. Everything Akbar Academy
  * teaches is shown, including the banks still being loaded, so the tool never
- * looks like a Physics-only tool.
+ * looks like a Physics-only tool. The student's own subject, board and level
+ * are tagged "Enrolled".
  */
 export default function SubjectLauncher({ course, catalogue, loading, onChange, onOpen }) {
   const { subject, level, board } = course;
@@ -51,11 +52,8 @@ export default function SubjectLauncher({ course, catalogue, loading, onChange, 
 
       <div className="step">
         <StepLabel number="1" title="Choose a subject" />
-        {SUBJECTS.some((item) => catalogue.allows(item.id)) ? null : (
-          <p className="empty-note">No subjects are set up for your account yet.</p>
-        )}
         <div className="subject-grid">
-          {SUBJECTS.filter((item) => catalogue.allows(item.id)).map((item) => {
+          {SUBJECTS.map((item) => {
             const count = catalogue.subjectCount(item.id);
             const locked = !loading && count === 0;
             return (
@@ -77,6 +75,7 @@ export default function SubjectLauncher({ course, catalogue, loading, onChange, 
                 <span className="subject-mascot">
                   <img src={item.icon} alt="" width="600" height="600" />
                 </span>
+                {catalogue.enrolled(item.id) ? <span className="enrolled-badge">Enrolled</span> : null}
                 <span className="subject-name">{item.name}</span>
                 <Availability count={count} />
               </button>
@@ -90,7 +89,7 @@ export default function SubjectLauncher({ course, catalogue, loading, onChange, 
           <StepLabel number="2" title="Choose an exam board" />
           <div className="chip-row">
             {/* The boards the catalog API lists, with its own names. */}
-            {catalogue.boards.filter((item) => catalogue.allows(subject, item)).map((item) => {
+            {catalogue.boards.map((item) => {
               // A board is open if any level of this subject has questions for it.
               const locked = catalogue.levels.every(
                 (l) => catalogue.courseCount(subject, l, item) === 0,
@@ -111,6 +110,7 @@ export default function SubjectLauncher({ course, catalogue, loading, onChange, 
                   onClick={() => onChange('board', item)}
                 >
                   {item}
+                  {catalogue.enrolled(subject, item) ? <span className="chip-enrolled">Enrolled</span> : null}
                   {locked ? <span className="chip-note">In build</span> : null}
                 </button>
               );
@@ -124,7 +124,7 @@ export default function SubjectLauncher({ course, catalogue, loading, onChange, 
           <StepLabel number="3" title="Choose a level" />
           <div className="chip-row">
             {/* The levels the catalog API lists, with its own names. */}
-            {catalogue.levels.filter((item) => catalogue.allows(subject, board, item)).map((item) => {
+            {catalogue.levels.map((item) => {
               const locked = catalogue.courseCount(subject, item, board) === 0;
               return (
                 <button
@@ -142,6 +142,9 @@ export default function SubjectLauncher({ course, catalogue, loading, onChange, 
                   onClick={() => onChange('level', item)}
                 >
                   {item}
+                  {catalogue.enrolled(subject, board, item) ? (
+                    <span className="chip-enrolled">Enrolled</span>
+                  ) : null}
                   {locked ? <span className="chip-note">In build</span> : null}
                 </button>
               );

@@ -71,11 +71,12 @@ export function buildCatalogue(catalog) {
   return {
     boards: (catalog?.boards || []).map((board) => board.name),
     levels: (catalog?.levels || []).map((level) => level.name),
-    // Whether the student has this subject (and board, and level, when given).
-    // The catalog's names are read the same way as the student's, so they
-    // match however each side writes them.
-    allows: (subject, board, level) =>
-      !student ||
+    // Whether the student is enrolled in this subject (and board, and level,
+    // when given). The catalog's names are read the same way as the
+    // student's, so they match however each side writes them. Always false
+    // when there is no student.
+    enrolled: (subject, board, level) =>
+      !!student &&
       student.some(
         (c) =>
           c.subject === subject &&

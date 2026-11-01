@@ -454,6 +454,38 @@
   text-transform: uppercase;
 }
 
+/* Enrolled: the student's own subject, board or level. Everything else is
+   still shown and can be picked. */
+.enrolled-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--electric);
+  color: #000;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.chip-enrolled {
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--electric) 20%, transparent);
+  color: var(--text);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.chip.is-active .chip-enrolled {
+  background: rgba(0, 0, 0, 0.14);
+  color: #000;
+}
+
 /* ---------- Launcher footer ------------------------------------------------ */
 
 /* The chosen course as one card: mascot, name, and the button on the right. */
