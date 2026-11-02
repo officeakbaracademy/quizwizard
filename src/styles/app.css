@@ -454,12 +454,26 @@
   text-transform: uppercase;
 }
 
-/* Enrolled: the student's own subject, board or level. The others are
-   still shown, but can't be picked. On the subject card it takes the
-   count's place. */
+/* Enrolled: the student's own subject, board or level. On the subject card
+   it takes the count's place. */
 .tag-enrolled {
   background: var(--electric);
   color: #000;
+}
+
+.tag-not-enrolled {
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  color: var(--text);
+}
+
+/* Not enrolled: greyed out, so it reads as not available. */
+.subject-card.is-not-enrolled .subject-mascot {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.subject-card.is-not-enrolled .subject-name {
+  opacity: 0.55;
 }
 
 .chip-enrolled {
